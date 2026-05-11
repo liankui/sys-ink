@@ -105,13 +105,27 @@ pub const EPD = struct {
 
     fn writeSolid(self: *EPD, color: u8) !void {
         var chunk_buf: [128]u8 = undefined;
-        @memset(&chunk_buf, color);
+        @memset(&chunk_buf, ~color);
 
         var remaining: usize = EPD_BUFFER_SIZE;
         while (remaining > 0) {
             const size = @min(remaining, chunk_buf.len);
             try self.sendDataSlice(chunk_buf[0..size]);
             remaining -= size;
+        }
+    }
+
+    fn writeImage(self: *EPD, image: []const u8) !void {
+        var chunk_buf: [128]u8 = undefined;
+        var offset: usize = 0;
+
+        while (offset < EPD_BUFFER_SIZE) {
+            const size = @min(EPD_BUFFER_SIZE - offset, chunk_buf.len);
+            for (image[offset .. offset + size], 0..) |byte, i| {
+                chunk_buf[i] = ~byte;
+            }
+            try self.sendDataSlice(chunk_buf[0..size]);
+            offset += size;
         }
     }
 
@@ -126,17 +140,17 @@ pub const EPD = struct {
         try self.writeSolid(color);
 
         try self.sendCommand(.DATA_START_TRANSMISSION_2);
-        try self.writeSolid(0xFF);
+        try self.writeSolid(color);
 
         try self.refresh();
     }
 
     pub fn display(self: *EPD, image: []const u8) !void {
         try self.sendCommand(.DATA_START_TRANSMISSION_1);
-        try self.sendDataSlice(image[0..EPD_BUFFER_SIZE]);
+        try self.writeImage(image[0..EPD_BUFFER_SIZE]);
 
         try self.sendCommand(.DATA_START_TRANSMISSION_2);
-        try self.writeSolid(0xFF);
+        try self.writeImage(image[0..EPD_BUFFER_SIZE]);
 
         try self.refresh();
     }
