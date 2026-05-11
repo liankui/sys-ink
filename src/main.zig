@@ -22,7 +22,6 @@ var g_net_ops: ?*NetworkOps = null;
 var g_traffic_mon: ?*TrafficMonitor = null;
 var g_renderer: ?*DisplayRenderer = null;
 var g_mqtt: ?*MqttClient = null;
-var g_full_refresh_counter: u32 = 0; // Counter for periodic full refresh
 
 fn signalHandler(_: c_int) callconv(.c) void {
     should_exit.store(true, .release);
@@ -145,7 +144,7 @@ pub fn main(init: std.process.Init) !u8 {
     // Run once to fill all stats before first display update
     scheduler.runAll();
 
-    // First update - use displayBase to set base image for partial updates with populated stats
+    // First update with populated stats
     renderer.convertTo1Bit(renderer.epd_buffer);
     try renderer.epd.displayBase(renderer.epd_buffer);
 
@@ -156,7 +155,7 @@ pub fn main(init: std.process.Init) !u8 {
     };
 
     // Display update (matches fast refresh rate)
-    try scheduler.every(config.Config.interval_fast, "display", updateDisplayPartial);
+    try scheduler.every(config.Config.interval_fast, "display", updateDisplay);
 
     log.info("Starting main loop (Ctrl+C to exit)", .{});
 
@@ -302,18 +301,12 @@ fn updateTraffic() void {
     );
 }
 
-fn updateDisplayPartial() void {
+fn updateDisplay() void {
     if (g_renderer == null) return;
 
-    g_full_refresh_counter += 1;
+    log.debug("Display refresh", .{});
 
-    // Perform full refresh every 20 updates (approx 10 minutes) to clear artifacts
-    const perform_full_refresh = (g_full_refresh_counter % 20 == 0);
-    const use_partial = !perform_full_refresh;
-
-    log.debug("Display refresh #{} (partial={})", .{ g_full_refresh_counter, use_partial });
-
-    g_renderer.?.updateDisplay(use_partial) catch |err| {
+    g_renderer.?.updateDisplay(false) catch |err| {
         log.warn("Failed to update display: {}", .{err});
     };
 }

@@ -1,5 +1,5 @@
 const std = @import("std");
-const EPD = @import("waveshare_epd/epd2in9.zig").EPD;
+const EPD = @import("waveshare_epd/epd2in9b_v3.zig").EPD;
 const EpdConfig = @import("waveshare_epd/epdconfig.zig").EpdConfig;
 const display_config = @import("display_config.zig");
 const config = @import("config.zig");
@@ -412,7 +412,7 @@ pub const DisplayRenderer = struct {
     pub fn goToSleep(self: *DisplayRenderer) !void {
         log.info("Rendering sleep screen", .{});
 
-        // Re-initialize display to ensure Full LUT is loaded (needed after partial updates)
+        // Re-initialize display before the final sleep frame
         self.epd.reInit() catch |err| {
             log.err("Failed to re-init display for sleep: {}", .{err});
         };
@@ -435,7 +435,6 @@ pub const DisplayRenderer = struct {
         self.convertTo1Bit(self.epd_buffer);
 
         log.info("Sending to EPD display with full refresh", .{});
-        // Use displayBase to reset the display state after partial updates
         try self.epd.displayBase(self.epd_buffer);
         log.info("EPD display updated successfully", .{});
 

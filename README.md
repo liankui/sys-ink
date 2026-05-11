@@ -7,7 +7,7 @@ A lightweight system monitor for Raspberry Pi with Waveshare e-Paper display, wr
 - **Real-time Monitoring**: CPU load, temperature, memory usage, disk usage, fan speed.
 - **Network Stats**: IP address, signal strength (WiFi), upload/download speeds.
 - **System Info**: Uptime, APT updates availability, Internet connection status.
-- **Optimized Rendering**: Partial updates for e-Paper display to minimize flickering and maximize refresh rate.
+- **Optimized Rendering**: 1-bit buffered rendering with full-screen e-Paper refreshes.
 - **Standalone**: Statically linked binary (using musl), easy to deploy on any distro.
 
 ## Screenshots
@@ -23,8 +23,9 @@ A lightweight system monitor for Raspberry Pi with Waveshare e-Paper display, wr
 ## Hardware Requirements
 
 - **Raspberry Pi**: Tested on Pi 4 and Pi 5. Uses modern Linux GPIO character device API (`/dev/gpiochip*`), compatible with RPi 5's RP1 chip.
-- **Display**: [Waveshare 2.9inch e-Paper Module (B/W) V2](https://www.waveshare.com/wiki/2.9inch_e-Paper_Module).
-  - *Note: This project is specifically tuned for the V2 version of the display.*
+- **Display**: Waveshare 2.9inch e-Paper B V3 compatible protocol.
+  - The current Zig driver writes black/white content to the black RAM plane and keeps the red/yellow RAM plane blank, so it works for black/white use on panels that run Waveshare's `epd_2in9b_V3_test.py`.
+  - Partial updates are intentionally disabled for this protocol and fall back to full-screen refreshes.
 - **Connections**: SPI interface and GPIO pins (RST, DC, BUSY, PWR).
 
 ## Development
@@ -196,7 +197,7 @@ After enabling MQTT, sensors will automatically appear in Home Assistant under t
   - Add user to groups: `sudo usermod -a -G spi,gpio <username>`
 
 ### Display not updating or showing garbage
-- Ensure you have the **V2** version of the Waveshare 2.9" display. V1 uses different LUTs and commands.
+- Ensure your panel works with Waveshare's `epd_2in9b_V3_test.py`. The older B/W V2 protocol uses different RAM commands, LUTs, and BUSY polarity.
 - Check if the display is correctly seated in the HAT or if wires are loose.
 
 ### "Memory leak detected on exit!"
