@@ -16,6 +16,8 @@ pub const DisplayRenderer = struct {
     epd: EPD,
     epd_config: *EpdConfig,
     epd_buffer: []u8,
+    last_epd_buffer: []u8,
+    has_last_epd_buffer: bool = false,
     allocator: std.mem.Allocator,
     io: std.Io,
     bmp_exporter: BmpExporter,
@@ -34,12 +36,15 @@ pub const DisplayRenderer = struct {
         // Allocate buffer for EPD (128x296 portrait = 4736 bytes)
         const buffer_size = (display_config.DISPLAY_HEIGHT / 8) * display_config.DISPLAY_WIDTH;
         const epd_buffer = try allocator.alloc(u8, buffer_size);
+        errdefer allocator.free(epd_buffer);
+        const last_epd_buffer = try allocator.alloc(u8, buffer_size);
 
         return .{
             .bitmap = bitmap,
             .epd = epd,
             .epd_config = epd_cfg,
             .epd_buffer = epd_buffer,
+            .last_epd_buffer = last_epd_buffer,
             .allocator = allocator,
             .io = io,
             .bmp_exporter = BmpExporter.init(allocator),
@@ -48,6 +53,7 @@ pub const DisplayRenderer = struct {
 
     pub fn deinit(self: *DisplayRenderer) void {
         self.bitmap.deinit();
+        self.allocator.free(self.last_epd_buffer);
         self.allocator.free(self.epd_buffer);
         self.epd_config.moduleExit();
         self.allocator.destroy(self.epd_config);
@@ -168,17 +174,32 @@ pub const DisplayRenderer = struct {
         // Convert Bitmap to 1-bit
         self.convertTo1Bit(self.epd_buffer);
 
+        if (self.has_last_epd_buffer and std.mem.eql(u8, self.epd_buffer, self.last_epd_buffer)) {
+            log.debug("updateDisplay: skipped unchanged frame", .{});
+            self.exportBmp() catch |err| {
+                log.err("Failed to export BMP: {}", .{err});
+            };
+            return;
+        }
+
         if (partial) {
             try self.epd.displayPartial(self.epd_buffer);
         } else {
             try self.epd.display(self.epd_buffer);
         }
+        @memcpy(self.last_epd_buffer, self.epd_buffer);
+        self.has_last_epd_buffer = true;
 
         log.info("updateDisplay: EPD done", .{});
 
         self.exportBmp() catch |err| {
             log.err("Failed to export BMP: {}", .{err});
         };
+    }
+
+    pub fn rememberCurrentFrame(self: *DisplayRenderer) void {
+        @memcpy(self.last_epd_buffer, self.epd_buffer);
+        self.has_last_epd_buffer = true;
     }
 
     fn drawTextAreaFrames(self: *DisplayRenderer) void {

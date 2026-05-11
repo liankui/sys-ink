@@ -147,6 +147,7 @@ pub fn main(init: std.process.Init) !u8 {
     // First update with populated stats
     renderer.convertTo1Bit(renderer.epd_buffer);
     try renderer.epd.displayBase(renderer.epd_buffer);
+    renderer.rememberCurrentFrame();
 
     // Export initial BMP (before display updates)
     log.info("Exporting initial BMP", .{});
