@@ -1,0 +1,17 @@
+openapi/
+docs/
+example/
+*/mocks
+dist/
+
+backend/run/
+backend/Makefile
+backend/coverage*
+
+.cache
+.git
+.idea
+.vscode
+.DS_Store
+.gitattributes
+
