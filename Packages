@@ -1,0 +1,28 @@
+Package: sys-ink
+Version: 11.3.2
+Architecture: arm64
+Maintainer: Zales <zales@example.com>
+Filename: ./sys-ink_11.3.2_arm64.deb
+Size: 173008
+MD5sum: 0f8a8dc578b31206359d119ba382ed8d
+SHA1: 9af5b030c0a56cda16174048de4d756a4c838824
+SHA256: 957d952eb668e9f52184047fede9aedfda2eb815e502d9eb4d1924ac7d3c6a5f
+Section: utils
+Priority: optional
+Description: SysInk Display Driver
+ A Zig implementation of the NAS display driver for Waveshare e-Paper display.
+
+Package: sys-ink
+Version: 11.3.2
+Architecture: armhf
+Maintainer: Zales <zales@example.com>
+Filename: ./sys-ink_11.3.2_armhf.deb
+Size: 177388
+MD5sum: 6c2daf8490b8e8acd4e1bc7851d23db3
+SHA1: 7d4eacae368ce3f5fa03acac7584af100216a4bd
+SHA256: b309405dab7cddd228e107f9b519868c12b27f67482c888ebe5036eccc5542a5
+Section: utils
+Priority: optional
+Description: SysInk Display Driver
+ A Zig implementation of the NAS display driver for Waveshare e-Paper display.
+

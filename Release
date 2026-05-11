@@ -1,0 +1,14 @@
+Origin: SysInk
+Label: SysInk Repo
+Suite: stable
+Codename: stable
+Architectures: amd64 arm64 armhf
+Components: main
+Description: SysInk Debian Repository
+Date: Mon, 11 May 2026 15:02:05 +0000
+MD5Sum:
+ b232d0048b417519d8248881d1e9d9c3 902 Packages
+ c77e2ffb4267390d47d5a4625e3993d3 468 Packages.gz
+SHA256:
+ bc58327f5fe953e06ff88ce5d7deb200456a7d23c57fe69ca7bb5f659e20bca8 902 Packages
+ 20d928692ed191badd9bf505871a8fb478e9630cb7e5eb2b229c125df28279e8 468 Packages.gz
